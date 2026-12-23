@@ -139,3 +139,8 @@ footer .social-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
 footer .social-row a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none;
   border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:.9rem;font-weight:600;background:var(--panel)}
 footer .social-row a:hover{color:#fff;border-color:rgba(74,222,128,.55)}
+
+/* All apps page */
+.card img.appicon{width:72px;height:72px;border-radius:18px;margin-bottom:18px;display:block}
+.status{display:inline-flex;padding:4px 11px;border:1px solid rgba(74,222,128,.45);border-radius:999px;color:var(--green);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(34,197,94,.10);margin-bottom:14px}
+.status.soon{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
