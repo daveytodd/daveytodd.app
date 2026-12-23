@@ -156,3 +156,14 @@ footer .social-row a:hover{color:#fff;border-color:color-mix(in srgb,var(--accen
 .theme-picker select{appearance:none;-webkit-appearance:none;background:var(--panel2);color:#fff;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px;padding:8px 32px 8px 14px;font:inherit;font-weight:700;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
 .theme-picker select option{color:#000}
 @media (max-width:640px){nav{order:3;flex-basis:100%}.theme-picker{order:2}.theme-picker span{display:none}}
+
+/* Theme dots (tap targets, replace dropdown) */
+.theme-dots{margin-left:auto;display:inline-flex;align-items:center;gap:9px}
+.theme-dots .theme-label{color:var(--muted);font-size:.9rem;font-weight:700}
+.theme-dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;flex:none;-webkit-tap-highlight-color:transparent}
+.theme-dot[data-theme-choice="orange"]{background:linear-gradient(135deg,#ff7a59,#f04e23)}
+.theme-dot[data-theme-choice="green"]{background:linear-gradient(135deg,#4ade80,#16a34a)}
+.theme-dot[data-theme-choice="blue"]{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+.theme-dot[data-theme-choice="purple"]{background:linear-gradient(135deg,#c084fc,#9333ea)}
+.theme-dot.active{border-color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 65%,transparent)}
+@media (max-width:640px){.theme-dots{order:2}.theme-dots .theme-label{display:none}}
