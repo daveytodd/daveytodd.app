@@ -25,7 +25,7 @@
   header.appendChild(button);
   header.appendChild(menu);
   function setOpen(open){
-    menu.classList.toggle('open',open);
+    menu.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);
     button.setAttribute('aria-expanded',open?'true':'false');
     button.setAttribute('aria-label',open?'Close menu':'Open menu');
   }

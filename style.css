@@ -182,3 +182,7 @@ footer .social-row a:hover{color:#fff;border-color:color-mix(in srgb,var(--accen
 .site-menu a:hover{background:var(--panel2);color:var(--accent-soft)}
 .site-menu a small{display:block;color:var(--faint);font-weight:600;font-size:.85rem;margin-top:2px}
 @media (max-width:640px){.menu-button{order:3;margin-left:auto}.theme-dots{margin-left:auto}}
+
+/* Hamburger menu scrolls itself, not the page behind it */
+.site-menu.open{max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.menu-open{overflow:hidden}
