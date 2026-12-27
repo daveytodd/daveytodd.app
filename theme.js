@@ -16,7 +16,6 @@
     '<li><a href="/tank/">Tank<small>Fuel tracker</small></a></li>'+
     '<li><a href="/coastfuel/">CoastFuel<small>Cheaper fuel near you</small></a></li>'+
     '<li><a href="/nightpulse/">NightPulse<small>Sleep tracking</small></a></li>'+
-    '<li><a href="/MoI/">Master of Imagination<small>The story and app</small></a></li>'+
     '<li><a href="/CrossLife/">CrossLife<small>Luke chapter 2 reading</small></a></li>'+
     '<li><a href="/doors/">On Doors That Are Not Destinations<small>The book</small></a></li>'+
     '<li><a href="/support/">Support<small>Get help</small></a></li>'+
