@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CoastFuel — South Australia prices (private) — Daveytodd Inc.</title>
+<meta name="description" content="Private South Australia fuel prices for CoastFuel. Password required.">
+<link rel="stylesheet" href="/style.css?v=20261227c">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("daveytodd-theme")||"orange"}catch(e){document.documentElement.dataset.theme="orange"}</script>
+<link rel="icon" href="/logo.svg"></head>
+<body>
+<header><div class="header-inner"><a class="brand" href="/" aria-label="Daveytodd Inc. home"><img class="brand-logo" src="/logo.svg" alt="" width="30" height="40">Daveytodd Inc.</a>
+<nav aria-label="Apps"><a href="/apps/">All Apps</a> <a href="/tank/">Tank</a><a href="/coastfuel/">CoastFuel</a><a href="/nightpulse/">NightPulse</a></nav></div></header>
+<main>
+<div class="page-hero"><span class="eyebrow">CoastFuel · Private</span><h1>South Australia fuel prices</h1></div>
+<div class="prose">
+<p>This is a private preview page for <a href="/coastfuel/">CoastFuel</a>. South Australian prices come from Fuel Prices SA once the secure backend is switched on. The access token never lives on this page — prices are fetched from the server only after the password check.</p>
+<p class="download-row"><a class="btn btn-primary" href="https://apps.apple.com/au/app/coastfuel/id6820745150">Download CoastFuel on the App Store</a>
+<a class="btn" href="/coastfuel/">About CoastFuel</a> <a class="btn" href="/tank/">Tank — log your fill-up</a></p>
+
+<form id="gate" autocomplete="off">
+  <label for="pw"><strong>Password</strong></label><br>
+  <input id="pw" type="password" required autocomplete="current-password" style="font-size:1.1rem;padding:.6rem;width:min(22rem,90%)">
+  <button class="btn btn-primary" type="submit">Show prices</button>
+  <p id="msg" role="status"></p>
+</form>
+
+<div id="results" hidden>
+  <p id="updated"></p>
+  <label>Fuel <select id="fuel"><option value="">All fuels</option></select></label>
+  <label>Search <input id="q" type="search" placeholder="Station or suburb"></label>
+  <table id="tbl" style="width:100%;border-collapse:collapse;margin-top:1rem">
+    <thead><tr><th align="left">Station</th><th align="left">Fuel</th><th align="right">Price (c/L)</th><th align="left">Updated</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>Source: Fuel Prices SA (South Australian Government), shown free of charge. Always check the price at the pump before buying.</p>
+</div>
+</div>
+</main>
+<footer><p>David Todd, Founder &amp; iOS Developer<br>Daveytodd Inc. · ABN 96 994 511 895<br><a href="mailto:support@daveytodd.app">support@daveytodd.app</a></p></footer>
+<script>
+// Backend endpoint is set when the Supabase function is deployed.
+// It must verify the password server-side and hold SA_FPD_SUBSCRIBER_TOKEN
+// in its secret store. No token or password is ever stored in this page.
+const ENDPOINT = "https://lwdqietdcepoqqggtqgw.supabase.co/functions/v1/coastfuel-sa-prices";
+let rows = [];
+const $ = id => document.getElementById(id);
+function render(){
+  const f = $("fuel").value, q = $("q").value.toLowerCase();
+  const tb = document.querySelector("#tbl tbody"); tb.innerHTML = "";
+  rows.filter(r => (!f || r.fuel === f) && (!q || (r.station+" "+(r.suburb||"")).toLowerCase().includes(q)))
+    .sort((a,b) => a.priceCents - b.priceCents)
+    .slice(0, 300)
+    .forEach(r => {
+      const tr = document.createElement("tr");
+      [r.station + (r.suburb ? " — " + r.suburb : ""), r.fuel, r.priceCents.toFixed(1), r.updatedAt || ""]
+        .forEach((v,i) => { const td = document.createElement("td"); td.textContent = v; if(i===2) td.align="right"; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+}
+$("fuel").addEventListener("change", render);
+$("q").addEventListener("input", render);
+$("gate").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!ENDPOINT) { $("msg").textContent = "Not switched on yet — the secure backend still needs deploying and the South Australia token entering. Prices will appear here once that's done."; return; }
+  $("msg").textContent = "Checking…";
+  try {
+    const res = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({password: $("pw").value})});
+    if (!res.ok) { $("msg").textContent = res.status === 401 ? "Wrong password." : "Could not load prices ("+res.status+")."; return; }
+    const data = await res.json();
+    rows = data.prices || [];
+    $("updated").textContent = data.updatedAt ? "Last updated " + data.updatedAt : "";
+    [...new Set(rows.map(r=>r.fuel))].sort().forEach(f => { const o=document.createElement("option"); o.value=o.textContent=f; $("fuel").appendChild(o); });
+    $("gate").hidden = true; $("results").hidden = false; render();
+  } catch(err) { $("msg").textContent = "Could not reach the server. Try again shortly."; }
+});
+</script>
+<script src="/theme.js?v=20261227c" defer></script>
+</body></html>
