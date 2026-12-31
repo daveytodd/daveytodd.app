@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>New Year Countdown — Daveytodd Inc.</title><meta name="theme-color" content="#000000"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vmin;text-shadow:0 3px 24px #000}h1{font-size:clamp(28px,6vw,76px);margin:0 0 2vmin;color:#ffb347;letter-spacing:.02em}#time{font-size:clamp(58px,15vw,210px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}#label{font-size:clamp(18px,3.5vw,42px);margin-top:2vmin;color:#d8f3ff}p{font-size:clamp(15px,2.4vw,28px);opacity:.9}button{margin-top:3vmin;background:#f06449;color:white;border:0;border-radius:999px;padding:14px 28px;font-size:clamp(16px,2.5vw,26px);font-weight:700;cursor:pointer}
-</style></head><body><canvas id="c"></canvas><main><h1 id="heading">🎆 New Year Countdown 🎆</h1><div id="time">--:--:--</div><div id="label">until New Year's Day</div><p>See you round the bend, in 2027</p><div style="margin-top:2vmin"><label for="tz" style="font-size:clamp(15px,2.4vw,26px)">Your location: </label><select id="tz" style="font-size:clamp(15px,2.4vw,26px);padding:10px;border-radius:999px;max-width:90vw"></select></div><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Full screen</button></main><script>
+</style></head><body><canvas id="c"></canvas><main><h1 id="heading">🎆 New Year Countdown 🎆</h1><div id="time">--:--:--</div><div id="label">until New Year's Day</div><p id="tagline">See you round the bend</p><div style="margin-top:2vmin"><label for="tz" style="font-size:clamp(15px,2.4vw,26px)">Your location: </label><select id="tz" style="font-size:clamp(15px,2.4vw,26px);padding:10px;border-radius:999px;max-width:90vw"></select></div><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Full screen</button></main><script>
 var sel=document.getElementById('tz');
 var zones=[];try{zones=Intl.supportedValuesOf('timeZone')}catch(e){zones=['Australia/Brisbane','Australia/Sydney','Australia/Melbourne','Australia/Perth','Pacific/Auckland','Asia/Tokyo','Asia/Singapore','Asia/Manila','Asia/Jakarta','Europe/London','Europe/Paris','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','UTC']}
 var localTz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Brisbane';
@@ -24,11 +24,15 @@ function targetFor(tz){
  return guess;
 }
 var target=targetFor(sel.value);
-function setHeading(){document.getElementById('heading').textContent='🎆 Countdown to '+nextYear(sel.value)+' 🎆';document.title='Countdown to '+nextYear(sel.value)+' — Daveytodd Inc.'}
+function setHeading(){document.getElementById('heading').textContent='🎆 Countdown to '+nextYear(sel.value)+' 🎆';document.title='Countdown to '+nextYear(sel.value)+' — Daveytodd Inc.';document.getElementById('tagline').textContent='See you round the bend, in '+nextYear(sel.value)}
 setHeading();
 sel.addEventListener('change',function(){target=targetFor(sel.value);setHeading();try{localStorage.setItem('countdown-tz',sel.value)}catch(e){}tick()});
 function pad(n){return (n<10?'0':'')+n}
-function tick(){var d=target-Date.now();var el=document.getElementById('time'),lab=document.getElementById('label');
+function tick(){
+ var nowParts=new Intl.DateTimeFormat('en-US',{timeZone:sel.value,month:'numeric',day:'numeric',year:'numeric'}).formatToParts(new Date());
+ var nm={};nowParts.forEach(function(x){nm[x.type]=x.value});
+ if(+nm.month===1&&+nm.day===1){document.getElementById('time').textContent='🎉 '+nm.year+'! 🎉';document.getElementById('label').textContent='Happy New Year!';return}
+ var d=target-Date.now();var el=document.getElementById('time'),lab=document.getElementById('label');
 if(d<=0){el.textContent='🎉 Happy New Year! 🎉';target=targetFor(sel.value);setHeading();lab.textContent='Happy New Year!';return}
 var s=Math.floor(d/1000),days=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
 el.textContent=(days?days+'d ':'')+pad(h)+':'+pad(m)+':'+pad(sec);
