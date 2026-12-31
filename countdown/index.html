@@ -1,7 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Countdown to 2027 — Daveytodd Inc.</title><meta name="theme-color" content="#000000"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vmin;text-shadow:0 3px 24px #000}h1{font-size:clamp(28px,6vw,76px);margin:0 0 2vmin;color:#ffb347;letter-spacing:.02em}#time{font-size:clamp(58px,15vw,210px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}#label{font-size:clamp(18px,3.5vw,42px);margin-top:2vmin;color:#d8f3ff}p{font-size:clamp(15px,2.4vw,28px);opacity:.9}button{margin-top:3vmin;background:#f06449;color:white;border:0;border-radius:999px;padding:14px 28px;font-size:clamp(16px,2.5vw,26px);font-weight:700;cursor:pointer}
-</style></head><body><canvas id="c"></canvas><main><h1>🎆 Countdown to 2027 🎆</h1><div id="time">--:--:--</div><div id="label">until New Year's Day</div><p>See you round the bend, in 2027</p><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Full screen</button></main><script>
-var target=new Date('2027-01-01T00:00:00+10:00').getTime();
+</style></head><body><canvas id="c"></canvas><main><h1>🎆 Countdown to 2027 🎆</h1><div id="time">--:--:--</div><div id="label">until New Year's Day</div><p>See you round the bend, in 2027</p><div style="margin-top:2vmin"><label for="tz" style="font-size:clamp(15px,2.4vw,26px)">Your location: </label><select id="tz" style="font-size:clamp(15px,2.4vw,26px);padding:10px;border-radius:999px;max-width:90vw"></select></div><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶ Full screen</button></main><script>
+var sel=document.getElementById('tz');
+var zones=[];try{zones=Intl.supportedValuesOf('timeZone')}catch(e){zones=['Australia/Brisbane','Australia/Sydney','Australia/Melbourne','Australia/Perth','Pacific/Auckland','Asia/Tokyo','Asia/Singapore','Asia/Manila','Asia/Jakarta','Europe/London','Europe/Paris','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','UTC']}
+var localTz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Brisbane';
+var saved=null;try{saved=localStorage.getItem('countdown-tz')}catch(e){}
+zones.forEach(function(z){var o=document.createElement('option');o.value=z;o.textContent=z.replace(/_/g,' ');sel.appendChild(o)});
+sel.value=(saved&&zones.indexOf(saved)>=0)?saved:(zones.indexOf(localTz)>=0?localTz:'Australia/Brisbane');
+function targetFor(tz){
+ // midnight 1 Jan 2027 in tz: iterate offset correction
+ var guess=Date.UTC(2027,0,1,0,0,0);
+ for(var i=0;i<3;i++){
+  var parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess));
+  var m={};parts.forEach(function(x){m[x.type]=x.value});
+  var asUTC=Date.UTC(+m.year,+m.month-1,+m.day,+m.hour,+m.minute,+m.second);
+  guess+=Date.UTC(2027,0,1,0,0,0)-asUTC;
+ }
+ return guess;
+}
+var target=targetFor(sel.value);
+sel.addEventListener('change',function(){target=targetFor(sel.value);try{localStorage.setItem('countdown-tz',sel.value)}catch(e){}tick()});
 function pad(n){return (n<10?'0':'')+n}
 function tick(){var d=target-Date.now();var el=document.getElementById('time'),lab=document.getElementById('label');
 if(d<=0){el.textContent='🎉 2027! 🎉';lab.textContent='Happy New Year!';return}
